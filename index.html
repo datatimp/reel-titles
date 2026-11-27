@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reel Title Cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@400;600;800&family=DM+Serif+Display&family=Playfair+Display:wght@400;700;900&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fredoka:wght@400;600;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Reel title cards</h1>
+  <p>Type your title, export a transparent PNG, and put it on the track above your footage.</p>
+</header>
+<main>
+  <div class="stage"><div class="frame" id="frame"><canvas id="cv" aria-label="Title preview; drag to move the text"></canvas></div></div>
+  <div class="panel">
+    <fieldset>
+      <legend>Text</legend>
+      <textarea id="text" aria-label="Title text">Fresh sourdough 🍞 this Saturday at the market 🌿</textarea>
+      <div class="row">
+        <label>Font<select id="font">
+          <option>Poppins</option><option>Inter</option><option>Fredoka</option><option>DM Serif Display</option>
+          <option>Playfair Display</option><option>Bebas Neue</option><option>Caveat</option><option>Archivo</option>
+          <option value="__custom">Installed font…</option></select></label>
+        <label>Weight<select id="weight"><option>400</option><option>600</option><option selected>700</option><option>800</option><option>900</option></select></label>
+      </div>
+      <label id="customWrap" hidden>Installed font name (must be on this computer)<input type="text" id="custom" placeholder="e.g. Heartful Sans"></label>
+      <div class="row3">
+        <label>Size<input type="number" id="size" min="20" max="400" value="96"></label>
+        <label>Line<input type="number" id="lh" min="0.8" max="2" step="0.05" value="1.15"></label>
+        <label>Tracking<input type="number" id="ls" min="-10" max="40" value="0"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="wrapOn" checked> Wrap lines automatically</label>
+      <label id="wrapLbl">Max line width: <span id="wrapVal">80%</span> of the frame<input type="range" id="wrapW" min="30" max="100" value="80"></label>
+      <div class="row">
+        <label>Text color<input type="color" id="color" value="#ffffff"></label>
+        <label>Align<select id="align"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></label>
+      </div>
+      <label>Text opacity: <span id="textAVal">100%</span><input type="range" id="textA" min="0" max="100" value="100"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Legibility</legend>
+      <label class="chk"><input type="checkbox" id="strokeOn"> Outline</label>
+      <div class="sub" id="strokeSub" hidden><div class="row">
+        <label>Color<input type="color" id="strokeC" value="#1a1b1a"></label>
+        <label>Width<input type="number" id="strokeW" min="1" max="40" value="8"></label></div></div>
+      <label class="chk"><input type="checkbox" id="tShOn"> Text shadow</label>
+      <div class="sub" id="tShSub" hidden><div class="row">
+        <label>Color<input type="color" id="tShC" value="#000000"></label>
+        <label>Opacity: <span id="tShAVal">50%</span><input type="range" id="tShA" min="0" max="100" value="50"></label></div>
+        <div class="row"><label>Blur<input type="number" id="tShB" min="0" max="80" value="16"></label>
+        <label>Drop (offset)<input type="number" id="tShY" min="-40" max="60" value="4"></label></div></div>
+      <label class="chk"><input type="checkbox" id="pillOn" checked> Background pill</label>
+      <div class="sub" id="pillSub"><div class="row">
+        <label>Color<input type="color" id="pillC" value="#2f5d34"></label>
+        <label>Pill opacity: <span id="pillAVal">88%</span><input type="range" id="pillA" min="0" max="100" value="88"></label></div>
+        <div class="row"><label>Padding<input type="number" id="pad" min="0" max="120" value="36"></label>
+        <label>Corner radius<input type="number" id="rad" min="0" max="200" value="28"></label></div>
+        <label class="chk"><input type="checkbox" id="shadowOn" checked> Pill shadow</label></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Placement</legend>
+      <div class="row">
+        <button type="button" id="cH" title="Center on the blue line">Center horizontally ↔</button>
+        <button type="button" id="cV" title="Center top-to-bottom in the frame">Center vertically ↕</button>
+      </div>
+      <div class="row">
+        <button type="button" data-y="0.2">Top (safe)</button>
+        <button type="button" data-y="0.58">Low (safe)</button>
+      </div>
+      <div class="row">
+        <label>Canvas<select id="ratio"><option value="1080x1920">Reel 9:16</option><option value="1080x1350">Feed 4:5</option><option value="1080x1080">Square</option></select></label>
+        <label>Preview behind<select id="bgMode"><option value="check">Transparency</option><option value="dark">Dark</option><option value="img">My clip…</option></select></label>
+      </div>
+      <input type="file" id="still" accept="video/*,image/*" hidden>
+      <div class="row">
+        <button type="button" id="pick">Load clip or still…</button>
+        <button type="button" id="play" hidden>Pause clip</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="guides" checked> Show IG safe zone (red box) and frame center (blue line), not exported</label>
+      <p class="hint">Load your clip (or drop it on the preview) to see the title over real footage; it loops silently. Drag the text to move it. The clip and guides are only for placing; the export is the title alone.</p>
+    </fieldset>
+
+    <div class="row">
+      <button type="button" class="go" id="save">Export PNG</button>
+      <button type="button" id="copy">Copy image</button>
+    </div>
+    <label>File name<input type="text" id="fname" value="hg-title"></label>
+    <p class="hint" id="msg" role="status"></p>
+  </div>
+</main>
+<script src="app.js" defer></script>
+</body>
+</html>
