@@ -5,8 +5,9 @@ const EMOJI="'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji'";
 const ids=['textA','wrapOn','wrapW','text','font','weight','custom','size','lh','ls','color','align','strokeOn','strokeC','strokeW','shadowOn','tShOn','tShC','tShA','tShB','tShY','pillOn','pillC','pillA','pad','rad','ratio','bgMode','guides','fname'];
 let pos={x:.5,y:.45},still=null,dragging=null,downloads=null;
 
-try{const s=JSON.parse(localStorage.getItem('hg-title')||'null');if(s){ids.forEach(k=>{if(k in s.v){const el=$(k);el.type==='checkbox'?el.checked=s.v[k]:el.value=s.v[k]}});if(s.pos)pos=s.pos}}catch(e){}
-const remember=()=>{try{const v={};ids.forEach(k=>{const el=$(k);v[k]=el.type==='checkbox'?el.checked:el.value});localStorage.setItem('hg-title',JSON.stringify({v,pos}))}catch(e){}};
+// Nothing is saved: every load starts from the defaults. Clear what older versions stored.
+try{localStorage.removeItem('hg-title')}catch(e){}
+const remember=()=>{};
 
 const dims=()=>$('ratio').value.split('x').map(Number);
 const family=()=>$('font').value==='__custom'?($('custom').value.trim()||'sans-serif'):$('font').value;
@@ -88,7 +89,7 @@ function render(){
   syncSeg();
 }
 
-const rerender=()=>{remember();document.fonts.load(fontStr(),$('text').value||'A').then(render,render)};
+const rerender=()=>{document.fonts.load(fontStr(),$('text').value||'A').then(render,render)};
 ids.forEach(k=>$(k).addEventListener('input',rerender));
 document.fonts.ready.then(rerender);
 
@@ -160,7 +161,7 @@ function alignTo(where){
   const tall=H/W>1.5;
   const m=tall?{l:Math.round(W*.06),r:120,t:Math.round(H*.14),b:Math.round(H*.35)}:{l:W*.06,r:W*.06,t:H*.06,b:H*.06};
   const x={left:m.l+hw,hcenter:W/2,right:W-m.r-hw}[where],y={top:m.t+hh,vcenter:H/2,bottom:H-m.b-hh}[where];
-  pos={x:x!==undefined?x/W:pos.x,y:y!==undefined?y/H:pos.y};render();remember();
+  pos={x:x!==undefined?x/W:pos.x,y:y!==undefined?y/H:pos.y};render();
 }
 document.querySelectorAll('[data-align]').forEach(b=>b.addEventListener('click',()=>alignTo(b.dataset.align)));
 }
