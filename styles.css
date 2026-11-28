@@ -66,6 +66,7 @@ h1{margin:0;font-size:14px;font-weight:600;letter-spacing:.01em}
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
   padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);
 }
+.viewbar>*{flex:none}  /* keep toolbar items at their natural width; the global min-width:0 let them squash and overlap */
 .vsep{width:1px;height:20px;background:var(--line)}
 .tbtn{
   display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;
@@ -185,9 +186,8 @@ input[type=range]{width:100%;margin:4px 0;accent-color:var(--acc-ui);cursor:poin
   .topbar{height:44px}
   .viewer{position:sticky;top:0;z-index:5;border-right:0;border-bottom:1px solid var(--line)}
   .stage{height:min(46svh,420px);flex:none;padding:12px}
-  .viewbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:8px 12px;gap:8px}
-  .viewbar::-webkit-scrollbar{display:none}
-  .tsw{margin-left:0}
+  .viewbar{padding:8px 12px;gap:8px}
+  .viewbar .seg label>span{padding:0 8px}  /* lets both segmented groups share the first row at 375px */
   .inspector{min-height:auto}
   .scroll{overflow:visible}
   .exportbar{position:sticky;bottom:0;z-index:4;box-shadow:0 -8px 24px rgba(0,0,0,.4)}
