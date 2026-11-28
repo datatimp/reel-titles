@@ -2,98 +2,168 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reel Title Cards</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reel Titles</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Poppins:wght@400;600;800&family=DM+Serif+Display&family=Playfair+Display:wght@400;700;900&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fredoka:wght@400;600;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=Poppins:wght@400;600;700;800&family=DM+Serif+Display&family=Playfair+Display:wght@400;700;900&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fredoka:wght@400;600;700&family=Archivo:wdth,wght@112,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <h1>Reel title cards</h1>
-  <p>Type your title, export a transparent PNG, and put it on the track above your footage.</p>
-</header>
-<main>
-  <div class="stage"><div class="frame" id="frame"><canvas id="cv" aria-label="Title preview; drag to move the text"></canvas></div></div>
-  <div class="panel">
-    <fieldset>
-      <legend>Text</legend>
-      <textarea id="text" aria-label="Title text">Fresh sourdough 🍞 this Saturday at the market 🌿</textarea>
-      <div class="row">
-        <label>Font<select id="font">
-          <option>Poppins</option><option>Inter</option><option>Fredoka</option><option>DM Serif Display</option>
-          <option>Playfair Display</option><option>Bebas Neue</option><option>Caveat</option><option>Archivo</option>
-          <option value="__custom">Installed font…</option></select></label>
-        <label>Weight<select id="weight"><option>400</option><option>600</option><option selected>700</option><option>800</option><option>900</option></select></label>
-      </div>
-      <label id="customWrap" hidden>Installed font name (must be on this computer)<input type="text" id="custom" placeholder="e.g. Heartful Sans"></label>
-      <div class="row3">
-        <label>Size<input type="number" id="size" min="20" max="400" value="96"></label>
-        <label>Line<input type="number" id="lh" min="0.8" max="2" step="0.05" value="1.15"></label>
-        <label>Tracking<input type="number" id="ls" min="-10" max="40" value="0"></label>
-      </div>
-      <label class="chk"><input type="checkbox" id="wrapOn" checked> Wrap lines automatically</label>
-      <label id="wrapLbl">Max line width: <span id="wrapVal">80%</span> of the frame<input type="range" id="wrapW" min="30" max="100" value="80"></label>
-      <div class="row">
-        <label>Text color<input type="color" id="color" value="#ffffff"></label>
-        <label>Align<select id="align"><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select></label>
-      </div>
-      <label>Text opacity: <span id="textAVal">100%</span><input type="range" id="textA" min="0" max="100" value="100"></label>
-    </fieldset>
+<div class="app">
 
-    <fieldset>
-      <legend>Legibility</legend>
-      <label class="chk"><input type="checkbox" id="strokeOn"> Outline</label>
-      <div class="sub" id="strokeSub" hidden><div class="row">
-        <label>Color<input type="color" id="strokeC" value="#1a1b1a"></label>
-        <label>Width<input type="number" id="strokeW" min="1" max="40" value="8"></label></div></div>
-      <label class="chk"><input type="checkbox" id="tShOn"> Text shadow</label>
-      <div class="sub" id="tShSub" hidden><div class="row">
-        <label>Color<input type="color" id="tShC" value="#000000"></label>
-        <label>Opacity: <span id="tShAVal">50%</span><input type="range" id="tShA" min="0" max="100" value="50"></label></div>
-        <div class="row"><label>Blur<input type="number" id="tShB" min="0" max="80" value="16"></label>
-        <label>Drop (offset)<input type="number" id="tShY" min="-40" max="60" value="4"></label></div></div>
-      <label class="chk"><input type="checkbox" id="pillOn" checked> Background pill</label>
-      <div class="sub" id="pillSub"><div class="row">
-        <label>Color<input type="color" id="pillC" value="#2f5d34"></label>
-        <label>Pill opacity: <span id="pillAVal">88%</span><input type="range" id="pillA" min="0" max="100" value="88"></label></div>
-        <div class="row"><label>Padding<input type="number" id="pad" min="0" max="120" value="36"></label>
-        <label>Corner radius<input type="number" id="rad" min="0" max="200" value="28"></label></div>
-        <label class="chk"><input type="checkbox" id="shadowOn" checked> Pill shadow</label></div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Placement</legend>
-      <div class="row">
-        <button type="button" id="cH" title="Center on the blue line">Center horizontally ↔</button>
-        <button type="button" id="cV" title="Center top-to-bottom in the frame">Center vertically ↕</button>
-      </div>
-      <div class="row">
-        <button type="button" data-y="0.2">Top (safe)</button>
-        <button type="button" data-y="0.58">Low (safe)</button>
-      </div>
-      <div class="row">
-        <label>Canvas<select id="ratio"><option value="1080x1920">Reel 9:16</option><option value="1080x1350">Feed 4:5</option><option value="1080x1080">Square</option></select></label>
-        <label>Preview behind<select id="bgMode"><option value="check">Transparency</option><option value="dark">Dark</option><option value="img">My clip…</option></select></label>
-      </div>
-      <input type="file" id="still" accept="video/*,image/*" hidden>
-      <div class="row">
-        <button type="button" id="pick">Load clip or still…</button>
-        <button type="button" id="play" hidden>Pause clip</button>
-      </div>
-      <label class="chk"><input type="checkbox" id="guides" checked> Show IG safe zone (red box) and frame center (blue line), not exported</label>
-      <p class="hint">Load your clip (or drop it on the preview) to see the title over real footage; it loops silently. Drag the text to move it. The clip and guides are only for placing; the export is the title alone.</p>
-    </fieldset>
-
-    <div class="row">
-      <button type="button" class="go" id="save">Export PNG</button>
-      <button type="button" id="copy">Copy image</button>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="9" width="8" height="4" rx="2" fill="currentColor"/></svg>
+      <h1>Reel title cards</h1>
     </div>
-    <label>File name<input type="text" id="fname" value="hg-title"></label>
-    <p class="hint" id="msg" role="status"></p>
-  </div>
-</main>
+    <p class="tagline">Type a title, export a transparent PNG, put it on the track above your footage.</p>
+  </header>
+
+  <section class="viewer" aria-label="Preview">
+    <div class="stage" id="stage">
+      <div class="fit">
+        <div class="frame" id="frame"><canvas id="cv" aria-label="Title preview. Drag, or use arrow keys, to move the text"></canvas></div>
+      </div>
+    </div>
+
+    <div class="viewbar" role="toolbar" aria-label="Preview options">
+      <div class="seg" role="radiogroup" aria-label="Canvas size" data-for="ratio">
+        <label><input type="radio" name="ratioR" value="1080x1920"><span>9:16</span></label>
+        <label><input type="radio" name="ratioR" value="1080x1350"><span>4:5</span></label>
+        <label><input type="radio" name="ratioR" value="1080x1080"><span>1:1</span></label>
+      </div>
+      <select id="ratio" hidden><option value="1080x1920">Reel 9:16</option><option value="1080x1350">Feed 4:5</option><option value="1080x1080">Square</option></select>
+
+      <span class="vsep" aria-hidden="true"></span>
+
+      <div class="seg" role="radiogroup" aria-label="Preview behind the title" data-for="bgMode">
+        <label><input type="radio" name="bgR" value="check"><span>Transparent</span></label>
+        <label><input type="radio" name="bgR" value="dark"><span>Dark</span></label>
+        <label><input type="radio" name="bgR" value="img"><span>My clip</span></label>
+      </div>
+      <select id="bgMode" hidden><option value="check">Transparency</option><option value="dark">Dark</option><option value="img">My clip…</option></select>
+
+      <button type="button" class="tbtn" id="pick">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M5.5 7.5 10 3l4.5 4.5M3 15v2h14v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Load clip</span>
+      </button>
+      <button type="button" class="tbtn" id="play" hidden>Pause clip</button>
+      <input type="file" id="still" accept="video/*,image/*" hidden>
+
+      <label class="switch tsw" title="IG safe zone (red) and frame center (blue). Not exported.">
+        <input type="checkbox" id="guides" role="switch" checked><span class="track" aria-hidden="true"></span><span>Guides</span>
+      </label>
+    </div>
+  </section>
+
+  <aside class="inspector" aria-label="Title settings">
+    <div class="scroll">
+
+      <section class="sec">
+        <div class="sec-h"><h2>Text</h2></div>
+        <div class="sec-b">
+          <textarea id="text" aria-label="Title text" rows="3">Your Amazing Title 🎆🥳</textarea>
+          <div class="g2 g-font">
+            <label class="f">Font<select id="font">
+              <option>Poppins</option><option>Inter</option><option>Fredoka</option><option>DM Serif Display</option>
+              <option>Playfair Display</option><option>Bebas Neue</option><option>Caveat</option><option>Archivo</option>
+              <option value="__custom">Installed font…</option></select></label>
+            <label class="f">Weight<select id="weight"><option>400</option><option>600</option><option selected>700</option><option>800</option><option>900</option></select></label>
+          </div>
+          <label class="f" id="customWrap" hidden>Installed font name<input type="text" id="custom" placeholder="e.g. Heartful Sans"><small>Must be installed on this computer.</small></label>
+          <div class="g3">
+            <label class="f">Size<input type="number" id="size" min="20" max="400" value="96" inputmode="numeric"></label>
+            <label class="f">Line<input type="number" id="lh" min="0.8" max="2" step="0.05" value="1.15" inputmode="decimal"></label>
+            <label class="f">Tracking<input type="number" id="ls" min="-10" max="40" value="0" inputmode="numeric"></label>
+          </div>
+          <div class="g2">
+            <label class="f">Color<span class="swatch"><input type="color" id="color" value="#ffffff"></span></label>
+            <div class="f"><span id="alignLbl">Align</span>
+              <div class="seg seg-full" role="radiogroup" aria-labelledby="alignLbl" data-for="align">
+                <label><input type="radio" name="alignR" value="left"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h9M3 15h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr">Left</span></span></label>
+                <label><input type="radio" name="alignR" value="center"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M5.5 10h9M4 15h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr">Center</span></span></label>
+                <label><input type="radio" name="alignR" value="right"><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M8 10h9M5 15h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="sr">Right</span></span></label>
+              </div>
+              <select id="align" hidden><option value="center">Center</option><option value="left">Left</option><option value="right">Right</option></select>
+            </div>
+          </div>
+          <label class="f rng">Opacity <output id="textAVal">100%</output><input type="range" id="textA" min="0" max="100" value="100"></label>
+          <label class="switch"><input type="checkbox" id="wrapOn" role="switch" checked><span class="track" aria-hidden="true"></span><span>Wrap lines automatically</span></label>
+          <label class="f rng" id="wrapLbl">Max line width <output id="wrapVal">80%</output><input type="range" id="wrapW" min="30" max="100" value="80"></label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-h"><h2 id="hStroke">Outline</h2>
+          <label class="switch"><input type="checkbox" id="strokeOn" role="switch" aria-labelledby="hStroke"><span class="track" aria-hidden="true"></span></label></div>
+        <div class="sec-b" id="strokeSub" hidden>
+          <div class="g2">
+            <label class="f">Color<span class="swatch"><input type="color" id="strokeC" value="#1a1b1a"></span></label>
+            <label class="f">Width<input type="number" id="strokeW" min="1" max="40" value="8" inputmode="numeric"></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-h"><h2 id="hTsh">Text shadow</h2>
+          <label class="switch"><input type="checkbox" id="tShOn" role="switch" aria-labelledby="hTsh"><span class="track" aria-hidden="true"></span></label></div>
+        <div class="sec-b" id="tShSub" hidden>
+          <div class="g2">
+            <label class="f">Color<span class="swatch"><input type="color" id="tShC" value="#000000"></span></label>
+            <label class="f rng">Opacity <output id="tShAVal">50%</output><input type="range" id="tShA" min="0" max="100" value="50"></label>
+          </div>
+          <div class="g2">
+            <label class="f">Blur<input type="number" id="tShB" min="0" max="80" value="16" inputmode="numeric"></label>
+            <label class="f">Drop<input type="number" id="tShY" min="-40" max="60" value="4" inputmode="numeric"></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-h"><h2 id="hPill">Background pill</h2>
+          <label class="switch"><input type="checkbox" id="pillOn" role="switch" aria-labelledby="hPill" checked><span class="track" aria-hidden="true"></span></label></div>
+        <div class="sec-b" id="pillSub">
+          <div class="g2">
+            <label class="f">Color<span class="swatch"><input type="color" id="pillC" value="#2f5d34"></span></label>
+            <label class="f rng">Opacity <output id="pillAVal">88%</output><input type="range" id="pillA" min="0" max="100" value="88"></label>
+          </div>
+          <div class="g2">
+            <label class="f">Padding<input type="number" id="pad" min="0" max="120" value="36" inputmode="numeric"></label>
+            <label class="f">Corner radius<input type="number" id="rad" min="0" max="200" value="28" inputmode="numeric"></label>
+          </div>
+          <label class="switch"><input type="checkbox" id="shadowOn" role="switch" checked><span class="track" aria-hidden="true"></span><span>Pill shadow</span></label>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-h"><h2>Placement</h2></div>
+        <div class="sec-b">
+          <div class="alignbar" role="group" aria-label="Align title in frame">
+            <button type="button" class="ibtn" data-align="left" aria-label="Align left" title="Align left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2.5v15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="6" y="5" width="11" height="3.5" rx="1" fill="currentColor"/><rect x="6" y="11.5" width="7" height="3.5" rx="1" fill="currentColor"/></svg></button>
+            <button type="button" class="ibtn" data-align="hcenter" aria-label="Align horizontal centers" title="Align horizontal centers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3.5" y="5" width="13" height="3.5" rx="1" fill="currentColor"/><rect x="5.5" y="11.5" width="9" height="3.5" rx="1" fill="currentColor"/></svg></button>
+            <button type="button" class="ibtn" data-align="right" aria-label="Align right" title="Align right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M17 2.5v15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="3" y="5" width="11" height="3.5" rx="1" fill="currentColor"/><rect x="7" y="11.5" width="7" height="3.5" rx="1" fill="currentColor"/></svg></button>
+            <span class="asep" aria-hidden="true"></span>
+            <button type="button" class="ibtn" data-align="top" aria-label="Align top" title="Align top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="6" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="11.5" y="6" width="3.5" height="7" rx="1" fill="currentColor"/></svg></button>
+            <button type="button" class="ibtn" data-align="vcenter" aria-label="Align vertical centers" title="Align vertical centers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3.5" width="3.5" height="13" rx="1" fill="currentColor"/><rect x="11.5" y="5.5" width="3.5" height="9" rx="1" fill="currentColor"/></svg></button>
+            <button type="button" class="ibtn" data-align="bottom" aria-label="Align bottom" title="Align bottom"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 17h15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><rect x="5" y="3" width="3.5" height="11" rx="1" fill="currentColor"/><rect x="11.5" y="7" width="3.5" height="7" rx="1" fill="currentColor"/></svg></button>
+          </div>
+          <p class="hint">Drag the text on the preview, or select it and use the arrow keys (Shift for bigger steps). Drop a clip on the preview to see the title over real footage. The clip and guides are never exported.</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="exportbar">
+      <label class="f fname">File name<span class="ext"><input type="text" id="fname" value="hg-title" spellcheck="false"><span aria-hidden="true">.png</span></span></label>
+      <div class="ex-btns">
+        <button type="button" class="btn" id="copy">Copy</button>
+        <button type="button" class="btn go" id="save">Export PNG</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </footer>
+  </aside>
+
+</div>
 <script src="app.js" defer></script>
 </body>
 </html>

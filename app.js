@@ -85,6 +85,7 @@ function render(){
   $('tShSub').hidden=!$('tShOn').checked;
   $('tShAVal').textContent=$('tShA').value+'%';
   $('pillSub').hidden=!$('pillOn').checked;
+  syncSeg();
 }
 
 const rerender=()=>{remember();document.fonts.load(fontStr(),$('text').value||'A').then(render,render)};
@@ -92,8 +93,6 @@ ids.forEach(k=>$(k).addEventListener('input',rerender));
 document.fonts.ready.then(rerender);
 
 $('bgMode').addEventListener('change',()=>{if($('bgMode').value==='img'&&!still)$('still').click()});
-$('cH').addEventListener('click',()=>{pos={x:.5,y:pos.y};render();remember()});
-$('cV').addEventListener('click',()=>{pos={x:pos.x,y:.5};render();remember()});
 $('pick').addEventListener('click',()=>$('still').click());
 let raf=0;
 const loop=()=>{render();raf=(still&&still.tagName==='VIDEO'&&!still.paused)?requestAnimationFrame(loop):0};
@@ -112,10 +111,9 @@ function loadMedia(f){
 $('still').addEventListener('change',e=>loadMedia(e.target.files[0]));
 $('play').addEventListener('click',()=>{if(!still||still.tagName!=='VIDEO')return;
   if(still.paused){still.play().then(()=>{if(!raf)loop()});$('play').textContent='Pause clip'}else{still.pause();$('play').textContent='Play clip'}});
-const fr=$('frame');
+const fr=$('stage');
 fr.addEventListener('dragover',e=>{e.preventDefault()});
 fr.addEventListener('drop',e=>{e.preventDefault();loadMedia(e.dataTransfer.files[0])});
-document.querySelectorAll('[data-y]').forEach(b=>b.addEventListener('click',()=>{pos={x:pos.x,y:+b.dataset.y};render();remember()}));
 
 const pt=e=>{const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}};
 cv.addEventListener('pointerdown',e=>{const p=pt(e);dragging={dx:pos.x-p.x,dy:pos.y-p.y};cv.setPointerCapture(e.pointerId);cv.classList.add('drag')});
@@ -148,4 +146,21 @@ $('copy').addEventListener('click',async()=>{
 });
 
 (async()=>{try{if(window.claude&&claude.use)downloads=await claude.use('downloads')}catch(e){downloads=null}})();
+
+// segmented controls stand in for the hidden selects (ratio, bgMode, align), which keep their ids so saved settings still load
+function syncSeg(){document.querySelectorAll('.seg[data-for]').forEach(g=>{const v=$(g.dataset.for).value;g.querySelectorAll('input').forEach(r=>{r.checked=r.value===v})})}
+document.querySelectorAll('.seg[data-for]').forEach(g=>g.addEventListener('change',e=>{const s=$(g.dataset.for);s.value=e.target.value;s.dispatchEvent(new Event('input'));s.dispatchEvent(new Event('change'))}));
+syncSeg();
+
+// align the title's visible box (pill, or text plus outline) to the frame: IG safe zone on 9:16, 6% margins otherwise
+function alignTo(where){
+  const [W,H]=dims(),L=layout(ctx),pill=$('pillOn').checked,pad=+$('pad').value;
+  const st=$('strokeOn').checked?+$('strokeW').value:0;
+  const hw=L.w/2+(pill?pad:st),hh=L.h/2+(pill?pad*.8:st);
+  const tall=H/W>1.5;
+  const m=tall?{l:Math.round(W*.06),r:120,t:Math.round(H*.14),b:Math.round(H*.35)}:{l:W*.06,r:W*.06,t:H*.06,b:H*.06};
+  const x={left:m.l+hw,hcenter:W/2,right:W-m.r-hw}[where],y={top:m.t+hh,vcenter:H/2,bottom:H-m.b-hh}[where];
+  pos={x:x!==undefined?x/W:pos.x,y:y!==undefined?y/H:pos.y};render();remember();
+}
+document.querySelectorAll('[data-align]').forEach(b=>b.addEventListener('click',()=>alignTo(b.dataset.align)));
 }
